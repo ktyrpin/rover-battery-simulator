@@ -7,6 +7,8 @@ int main() {
     constexpr int chargeValue = 20;
     constexpr int targetDistance = 50;
     constexpr int ecoCost = 5;
+    constexpr int driveCost = 10;
+    constexpr int turboCost = 25;
     constexpr int mudExtraCost = 5;
 
     int battery = maxBattery;
@@ -17,7 +19,7 @@ int main() {
     std::string command;
 
     const auto isChargingStation = [](int position) {
-        return position == 0 || position == 15 ||
+        return position == 15 ||
                position == 28 || position == 39;
     };
 
@@ -26,33 +28,47 @@ int main() {
     };
 
     std::cout << "Commands: drive, eco, turbo, charge, quit" << std::endl;
-    std::cout << "Charging stations: 0, 15, 28, 39 m" << std::endl;
+    std::cout << "Charging stations: 15, 28, 39 m" << std::endl;
     std::cout << "Battery: " << battery << "%" << std::endl;
     std::cout << "Progress: 0 / " << targetDistance << " m" << std::endl;
 
     while (true) {
+        const int position = targetDistance - remainingDistance;
+        const int terrainExtra = isMud(position) ? mudExtraCost : 0;
+
+        std::cout << std::endl;
+
+        if (isChargingStation(position)) {
+            std::cout << "Charging available. Type 'charge'." << std::endl;
+        }
+
+        std::cout << "eco:   1 m | costs " << ecoCost + terrainExtra
+                  << "% battery" << std::endl;
+        std::cout << "drive: 2 m | costs " << driveCost + terrainExtra
+                  << "% battery" << std::endl;
+        std::cout << "turbo: 4 m | costs " << turboCost + terrainExtra
+                  << "% battery" << std::endl;
         std::cout << "Command: ";
 
         if (!(std::cin >> command) || command == "quit") {
             break;
         }
 
-        const int position = targetDistance - remainingDistance;
-
         if (command == "drive" || command == "eco" || command == "turbo") {
-            int cost = 10;
+            int cost = driveCost;
             int stepDistance = 2;
 
             if (command == "eco") {
                 cost = ecoCost;
                 stepDistance = 1;
             } else if (command == "turbo") {
-                cost = 25;
+                cost = turboCost;
                 stepDistance = 4;
             }
 
-            if (isMud(position)) {
-                cost += mudExtraCost;
+            cost += terrainExtra;
+
+            if (terrainExtra > 0) {
                 std::cout << "Terrain: \033[38;5;130mmud\033[0m" << std::endl;
             }
 
